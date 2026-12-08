@@ -241,6 +241,11 @@ toolbox:
                   value: -XX:MaxRAMPercentage=50
                 - name: BSEE_AT_TOOLBOX_BOOTSTRAP_POLL_INTERVAL_MS
                   value: {{ .Values.toolbox.bootstrapPollIntervalMs | quote }}
+                # uid 100000 has no passwd entry, so HOME would default to the read-only /. Chrome's crash
+                # reporter in --headless=new needs a writable $HOME/.config, so the browser crashes on start
+                # without this. /home/burpsuite is the writable home-burpsuite emptyDir.
+                - name: HOME
+                  value: /home/burpsuite
               envFrom:
                 - secretRef:
                     name: {{ include "scan-controller.fullname" . }}-toolbox-env
