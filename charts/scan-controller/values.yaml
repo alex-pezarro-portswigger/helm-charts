@@ -214,6 +214,9 @@ toolbox:
           serviceAccount: {{ include "scan-controller.fullname" . }}-toolbox
           serviceAccountName: {{ include "scan-controller.fullname" . }}-toolbox
           automountServiceAccountToken: false
+          # The pause container becomes PID 1 and reaps orphans. The scan image's Java launcher never does,
+          # so a closed browser's Chromium helpers stay as zombies and Burp never frees its browser slot.
+          shareProcessNamespace: true
           securityContext:
             runAsNonRoot: true
             seccompProfile:
